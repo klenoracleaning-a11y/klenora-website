@@ -1,0 +1,9 @@
+{
+  "name": "klenora-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Klenora Cleaning Solution public website (static, built from content in the CRM)",
+  "scripts": { "build": "node build.mjs", "serve": "node scripts/serve.mjs" },
+  "engines": { "node": ">=20" }
+}
