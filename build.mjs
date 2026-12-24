@@ -1,6 +1,7 @@
 // Builds the Klenora website into ./dist
 //   SITE_API   = Apps Script web app URL (live content). If unset, data/site.json (sample content) is used.
 //   SITE_URL   = optional override of the public address (for sitemap and canonical links)
+//   SITE_MODE  = set to 'live' only when the site is approved to be listed by search engines
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -68,8 +69,8 @@ async function main() {
   write(path.join(dist, cssName), css); write(path.join(dist, jsName), js);
 
   const og = site.meta.ogImage && images[site.meta.ogImage] ? images[site.meta.ogImage].src : '/img/og-default.png';
-  // Test versions (any Cloudflare branch other than production) are hidden from search engines.
-  const staging = !!process.env.CF_PAGES && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== (process.env.PRODUCTION_BRANCH || 'main');
+  // Hidden from search engines unless SITE_MODE is exactly 'live'. A new or test site is therefore never listed by accident.
+  const staging = process.env.SITE_MODE !== 'live';
   const ctx = { noindexAll: staging, img: (id) => images[id] || null, assets: { css: cssName, js: jsName, icon: '/img/klenora-icon.png', og }, year: new Date().getFullYear(), now: new Date().toISOString().slice(0, 10) };
 
   let n = 0;
@@ -90,6 +91,6 @@ async function main() {
 /img/*
   Cache-Control: public, max-age=2592000
 `);
-  console.log(`Built ${n} pages + 404, sitemap, robots into dist/ (${Object.keys(images).length} images)${staging ? ' [TEST VERSION: hidden from search engines]' : ''}`);
+  console.log(`Built ${n} pages + 404, sitemap, robots into dist/ (${Object.keys(images).length} images)${staging ? ' [hidden from search engines: set SITE_MODE=live to allow listing]' : ''}`);
 }
 main().catch((e) => { console.error('BUILD FAILED:', e.message); process.exit(1); });
